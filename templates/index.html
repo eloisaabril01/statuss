@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tindo Host Status</title>
+    <link rel="icon" type="image/png" href="/static/tindohost-logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            padding: 1rem 0;
+        }
+
+        .nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .status-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .status-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .status-icon.online {
+            background: #22c55e;
+        }
+
+        .status-icon.offline {
+            background: #ef4444;
+        }
+
+        .status-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-subtitle {
+            color: #94a3b8;
+            font-size: 1rem;
+        }
+
+        .services-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-badge.operational {
+            background: #22c55e;
+            color: white;
+        }
+
+        .status-badge.degraded {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .status-badge.offline {
+            background: #ef4444;
+            color: white;
+        }
+
+        .service-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .service-card:hover {
+            border-color: #475569;
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .service-name {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .service-info {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+
+        .uptime-bar {
+            width: 100%;
+            height: 32px;
+            background: #334155;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 1rem;
+            position: relative;
+        }
+
+        .uptime-segments {
+            display: flex;
+            height: 100%;
+        }
+
+        .uptime-segment {
+            flex: 1;
+            margin-right: 1px;
+        }
+
+        .uptime-segment:last-child {
+            margin-right: 0;
+        }
+
+        .uptime-segment.online {
+            background: #22c55e;
+        }
+
+        .uptime-segment.degraded {
+            background: #f59e0b;
+        }
+
+        .uptime-segment.offline {
+            background: #ef4444;
+        }
+
+        .uptime-segment.unknown {
+            background: #64748b;
+        }
+
+        .uptime-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+        }
+
+        .last-updated {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.875rem;
+            margin-top: 2rem;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">
+                <div class="logo-icon">
+                    <img src="/static/tindohost-logo.png" alt="TindoHost Logo">
+                </div>
+                <span style="font-weight: 600;">Tindo Host</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active">Status</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="status-header">
+            <div class="status-icon" id="mainStatusIcon">
+                <span>✓</span>
+            </div>
+            <h1 class="status-title" id="mainStatusTitle">All services are online</h1>
+            <p class="status-subtitle" id="lastUpdated">Loading...</p>
+        </div>
+
+        <div class="services-section">
+            <h2 class="section-title">
+                Main Services
+                <span class="status-badge operational" id="mainServicesBadge">
+                    <span style="width: 8px; height: 8px; background: currentColor; border-radius: 50%; display: inline-block;"></span>
+                    Operational
+                </span>
+            </h2>
+            <div id="servicesContainer" class="loading">
+                Loading services...
+            </div>
+        </div>
+
+        <div class="last-updated" id="footerLastUpdated">
+            Checking status...
+        </div>
+    </main>
+
+    <script>
+        let statusData = null;
+
+        function formatTime(date) {
+            return new Date(date).toLocaleString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZoneName: 'short'
+            });
+        }
+
+        function getStatusColor(status) {
+            switch(status) {
+                case 'online': return '#22c55e';
+                case 'degraded': return '#f59e0b';
+                case 'offline': return '#ef4444';
+                default: return '#64748b';
+            }
+        }
+
+        function getStatusText(status) {
+            switch(status) {
+                case 'online': return 'Operational';
+                case 'degraded': return 'Degraded';
+                case 'offline': return 'Offline';
+                default: return 'Unknown';
+            }
+        }
+
+        function generateUptimeBar(history) {
+            if (!history || history.length === 0) {
+                return '<div class="uptime-segment unknown"></div>';
+            }
+
+            // Take last 90 segments for display
+            const segments = history.slice(-90);
+            return segments.map(entry => 
+                `<div class="uptime-segment ${entry.status}"></div>`
+            ).join('');
+        }
+
+        function updateMainStatus() {
+            const allOnline = statusData.all_services_online;
+            const mainIcon = document.getElementById('mainStatusIcon');
+            const mainTitle = document.getElementById('mainStatusTitle');
+            const mainBadge = document.getElementById('mainServicesBadge');
+
+            if (allOnline) {
+                mainIcon.className = 'status-icon online';
+                mainIcon.innerHTML = '<span>✓</span>';
+                mainTitle.textContent = 'All services are online';
+                mainBadge.className = 'status-badge operational';
+                mainBadge.innerHTML = '<span style="width: 8px; height: 8px; background: currentColor; border-radius: 50%; display: inline-block;"></span> Operational';
+            } else {
+                mainIcon.className = 'status-icon offline';
+                mainIcon.innerHTML = '<span>⚠</span>';
+                mainTitle.textContent = 'Some services are experiencing issues';
+                mainBadge.className = 'status-badge offline';
+                mainBadge.innerHTML = '<span style="width: 8px; height: 8px; background: currentColor; border-radius: 50%; display: inline-block;"></span> Issues Detected';
+            }
+        }
+
+        function renderServices() {
+            const container = document.getElementById('servicesContainer');
+            
+            if (!statusData || !statusData.services) {
+                container.innerHTML = '<div class="loading">Loading services...</div>';
+                return;
+            }
+
+            container.innerHTML = statusData.services.map(service => `
+                <div class="service-card">
+                    <div class="service-header">
+                        <div class="service-name">${service.name}</div>
+                        <span class="status-badge ${service.status}">
+                            <span style="width: 8px; height: 8px; background: currentColor; border-radius: 50%; display: inline-block;"></span>
+                            ${getStatusText(service.status)}
+                        </span>
+                    </div>
+                    <div class="service-info">
+                        <span>${service.uptime}% uptime</span>
+                        ${service.response_time > 0 ? `<span>${service.response_time}ms response time</span>` : ''}
+                        ${service.last_checked ? `<span>Last checked: ${formatTime(service.last_checked)}</span>` : ''}
+                    </div>
+                    <div class="uptime-bar">
+                        <div class="uptime-segments">
+                            ${generateUptimeBar(service.history)}
+                        </div>
+                    </div>
+                    <div class="uptime-labels">
+                        <span>90 days ago</span>
+                        <span>Today</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateLastUpdated() {
+            const elements = [
+                document.getElementById('lastUpdated'),
+                document.getElementById('footerLastUpdated')
+            ];
+
+            if (statusData && statusData.last_updated) {
+                const text = `Last updated on ${formatTime(statusData.last_updated)}`;
+                elements.forEach(el => {
+                    if (el) el.textContent = text;
+                });
+            }
+        }
+
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/api/status');
+                statusData = await response.json();
+                
+                updateMainStatus();
+                renderServices();
+                updateLastUpdated();
+            } catch (error) {
+                console.error('Failed to fetch status:', error);
+                document.getElementById('servicesContainer').innerHTML = 
+                    '<div style="text-align: center; color: #ef4444;">Failed to load service status</div>';
+            }
+        }
+
+        // Initial load
+        fetchStatus();
+
+        // Update every 10 seconds for real-time monitoring
+        setInterval(fetchStatus, 10000);
+
+        // Add some interactivity
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.service-card')) {
+                const serviceName = e.target.closest('.service-card').querySelector('.service-name').textContent;
+                console.log(`Clicked on service: ${serviceName}`);
+                // You could add detailed service info here
+            }
+        });
+    </script>
+</body>
+</html>
